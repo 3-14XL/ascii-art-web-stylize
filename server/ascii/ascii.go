@@ -61,7 +61,7 @@ func removeAccents(text string) string {
 
 func GenerateAsciiArt(text, banner string) (string, error) {
 	// Read banner file
-	filename := fmt.Sprintf("banners/%s.txt", banner)
+	filename := fmt.Sprintf("client/statics/banners/%s.txt", banner)
 	content, err := os.ReadFile(filename)
 	if err != nil {
 		return "", fmt.Errorf("Error reading banner file: %v", err)

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	handlers "asciiart-web/web/server/handlers"
+	handlers "asciiart-web/server/handlers"
 )
 
 // TestMain is a special function that Go's testing framework calls once

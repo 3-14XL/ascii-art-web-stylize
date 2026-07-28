@@ -1,5 +1,5 @@
 
-# Project ascii-art-web
+# Project ascii-art-web -option:stylize
 
 ## Description
 

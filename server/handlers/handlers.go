@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"os"
+	"strings"
 
-	art "asciiart-web/ascii"
+	art "asciiart-web/server/ascii"
 )
 
 // renderError serves a custom error page with the given status code.
@@ -15,13 +17,15 @@ func renderError(w http.ResponseWriter, status int) {
 	var page string
 	switch status {
 	case http.StatusBadRequest:
-		page = "./web/client/templates/400.html"
+		page = "./client/templates/400.html"
+	case http.StatusForbidden:
+		page = "./client/templates/403.html"
 	case http.StatusNotFound:
-		page = "./web/client/templates/404.html"
+		page = "./client/templates/404.html"
 	case http.StatusMethodNotAllowed:
-		page = "./web/client/templates/405.html"
+		page = "./client/templates/405.html"
 	default:
-		page = "./web/client/templates/500.html"
+		page = "./client/templates/500.html"
 	}
 
 	tmpl, err := template.ParseFiles(page)
@@ -39,12 +43,12 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("./web/client/templates/index.html")
+	// Error 500
+	tmpl, err := template.ParseFiles("./client/templates/index.html")
 	if err != nil {
 		renderError(w, http.StatusInternalServerError)
 		return
 	}
-
 	err = tmpl.Execute(w, nil)
 	if err != nil {
 		fmt.Println(err)
@@ -54,12 +58,13 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
+	// Error 405
 	if r.Method != http.MethodPost {
 		renderError(w, http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Parse form
+	// Error 400 - Parse form
 	err := r.ParseForm()
 	if err != nil {
 		renderError(w, http.StatusBadRequest)
@@ -69,7 +74,7 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 	text := r.FormValue("text")
 	banner := r.FormValue("banner")
 
-	// Validate input
+	// Error 400 - Validate input
 	if text == "" || banner == "" {
 		renderError(w, http.StatusBadRequest)
 		return
@@ -87,7 +92,7 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate ASCII art
+	// Error 500 - Generate ASCII art
 	result, err := art.GenerateAsciiArt(text, banner)
 	if err != nil {
 		renderError(w, http.StatusInternalServerError)
@@ -106,15 +111,61 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Result
-	tmpl, err := template.ParseFiles("./web/client/templates/result.html")
+	tmpl, err := template.ParseFiles("./client/templates/result.html")
+
+	// Error 500
 	if err != nil {
 		renderError(w, http.StatusInternalServerError)
 		return
 	}
-
 	err = tmpl.Execute(w, data)
 	if err != nil {
 		renderError(w, http.StatusInternalServerError)
 		return
 	}
+}
+
+func StaticHandler(w http.ResponseWriter, r *http.Request) {
+	// Get the full path to the file
+	fullPath := r.URL.Path
+
+	//	forbiddenFile := []string{"<filename>"}
+
+	splitFilePath := strings.Split(fullPath, "/")
+	fileName := splitFilePath[len(splitFilePath)-1]
+
+	finalPath := "./client/statics/"
+	finalPath += fileName
+
+	/*	for _, forbFile := range forbiddenFile {
+			if forbFile == fileName {
+				renderError(w, http.StatusForbidden)
+				return
+			}
+		}
+	*/
+	if _, err := os.Stat(finalPath); os.IsNotExist(err) || fileName == "" {
+		renderError(w, http.StatusNotFound)
+		return
+	}
+
+	http.ServeFile(w, r, finalPath)
+}
+
+func StaticImageHandler(w http.ResponseWriter, r *http.Request) {
+	// Get the full path to the file
+	fullPath := r.URL.Path
+
+	splitFilePath := strings.Split(fullPath, "/")
+	fileName := splitFilePath[len(splitFilePath)-1]
+
+	finalPath := "./client/statics/images/"
+	finalPath += fileName
+
+	if _, err := os.Stat(finalPath); os.IsNotExist(err) || fileName == "" {
+		renderError(w, http.StatusNotFound)
+		return
+	}
+
+	http.ServeFile(w, r, finalPath)
 }
