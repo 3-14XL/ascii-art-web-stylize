@@ -17,9 +17,10 @@ func main() {
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/result", handlers.AsciiArtHandler)
 	http.HandleFunc("/statics/", handlers.StaticHandler)
-	http.HandleFunc("/images/", handlers.StaticImageHandler)
+	http.HandleFunc("/statics/images/", handlers.StaticImageHandler)
 
 	// Start server
 	fmt.Println("Server starting on http://localhost:8080\nStatus: 200")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
+
